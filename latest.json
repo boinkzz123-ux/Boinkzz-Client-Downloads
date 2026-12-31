@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.3.1",
-    "file": "boinkzz-client-0.3.1.jar",
-    "sha256": "72532798011cc14cfb3b4ae48aae9668056b03c01abefb584aa5a34b5a45e108",
-    "new": "- Names over invisible players, in Utilities. It's off until you turn it on, and servers can ban for it, so check their rules first\n"
+    "version": "0.3.2",
+    "file": "boinkzz-client-0.3.2.jar",
+    "sha256": "1cdbbe9ccbc11050f0653b88aab333ddb059b06d1e6cefaabc429650ddad1ed2",
+    "new": "- Updates arrive much faster: the client looks when you open the menu and every 5 minutes, instead of every 30\n- A Check now button in Settings\n"
   }
 }

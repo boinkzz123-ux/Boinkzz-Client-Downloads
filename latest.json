@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.3.2",
-    "file": "boinkzz-client-0.3.2.jar",
-    "sha256": "1cdbbe9ccbc11050f0653b88aab333ddb059b06d1e6cefaabc429650ddad1ed2",
-    "new": "- Updates arrive much faster: the client looks when you open the menu and every 5 minutes, instead of every 30\n- A Check now button in Settings\n"
+    "version": "0.3.3",
+    "file": "boinkzz-client-0.3.3.jar",
+    "sha256": "6cf6de032cdd011464e6632b03fe35d7f671cd88f6b960875dc0aa10af765272",
+    "new": "- You can set a key that turns the names over invisible players on and off, in Utilities or Settings\n"
   }
 }

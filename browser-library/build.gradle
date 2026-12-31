@@ -1,0 +1,21 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+version = '0.1.2+boinkzz.1'
+group = 'com.doomscroll.cef'
+base { archivesName = 'mcef-codec' }
+dependencies {
+	minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+	compileOnly 'org.apache.commons:commons-compress:1.28.0'
+}
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') { expand 'version': inputs.properties.version }
+}
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+	it.options.compilerArgs.addAll(['-Xlint:none', '-nowarn'])
+}
+jar { from('.') { include 'LICENSE', 'COPYING.LESSER', 'LICENSE-java-cef', 'NOTICE', 'CHANGES.md'; into 'META-INF' } }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }

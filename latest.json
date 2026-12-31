@@ -1,0 +1,8 @@
+{
+  "26.2": {
+    "version": "0.2.3",
+    "file": "boinkzz-client-0.2.3.jar",
+    "sha256": "f879d7091fe631e95e8e178ae4abb1cdfa49442cd3052c880583ca9c77e9afdd",
+    "new": "- The auto updater gets new versions from a public downloads page now, so the code can stay private\n- The B in the tab list also works on full servers and on servers with a custom tab list\n- Auction and giveaway cards step aside while the tab list is open\n"
+  }
+}

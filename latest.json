@@ -3,6 +3,6 @@
     "version": "0.3.0",
     "file": "boinkzz-client-0.3.0.jar",
     "sha256": "24a95dcb0bdfbebc56416d12e9ae8bb2a126b61d4af4a81cf77aab2b7f6eb7ee",
-    "new": "- Right click anything in the HUD editor for its settings: background, colors, border, corners, text shadow and size\n- Minis walk like real players now: at your speed, beside you, around walls, and they only jump when a block is in the way\n- Minis put on an elytra and fly with you, and sit when they're on your head or shoulder\n- Every armor piece has its own trim, color and shine, and minis can hold something in their left hand too\n- Removed the Transactions tab and the B next to names\n"
+    "new": "- Right click anything in the HUD editor for its settings: background, colors, border, corners, text shadow and size\n- Minis walk like real players now: at your speed, beside you, and they only jump when a block is in the way\n- Minis put on an elytra and fly with you, and sit when they're on your head or shoulder\n- Every armor piece has its own trim, color and shine, and minis can hold something in their left hand too\n- Removed the Transactions tab and the B next to names\n"
   }
 }

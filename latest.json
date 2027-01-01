@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.5.1",
-    "file": "boinkzz-client-0.5.1.jar",
-    "sha256": "e81c67b0b741551a316f38907a3817b6efa20cfb29722512b6792f644bd48188",
-    "new": "- Stream ads are much quieter now. The sound goes down while an ad plays and comes back when it's over. You can turn that off in Settings, Sounds\n"
+    "version": "0.6.0",
+    "file": "boinkzz-client-0.6.0.jar",
+    "sha256": "33732ed952ac048e95e9920bdb67ebd3632fb78954fec3afe935e726644cf027",
+    "new": "- New option in Utilities: 0 0 FPS. It blocks everything you can't see, so you get a lot more FPS at 0 0\n- Performance mode is stronger. It now also skips parts of the world that are behind something\n- New background in the main menu, with a moon, a castle and moving mountains in the colors of your theme\n- You can install Sodium with one button in Utilities. It gives you more FPS everywhere\n"
   }
 }

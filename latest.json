@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.4.0",
-    "file": "boinkzz-client-0.4.0.jar",
-    "sha256": "7a3b0e1b5aa24c323cd257be8161f75f15377c2402daeeaaca64ab8c7d1e2289",
-    "new": "- Replays! Turn on \"Record everything I play\" under Streams, Replays, and everything from when you join until you leave gets recorded\n- Watch a replay with a free camera, through your own eyes or from behind. Pause it, slow it down to 0.1x, speed it up to 8x, and jump to any moment\n- Camera paths: put down points and the camera flies through them smoothly, with everything else hidden\n- Set a key to mark good moments while you play. The marks show on the timeline\n"
+    "version": "0.4.1",
+    "file": "boinkzz-client-0.4.1.jar",
+    "sha256": "e682b732f0d6f7463e4982e793bbc9fe8770ca90802c32bde2843ac513bdc019",
+    "new": "- You can always stop a stream now. Open the menu and press Stop stream, or click the X on the small stream while chat or your inventory is open\n- New key for it in Settings, Keys: Stop the stream\n- A stream you kept on screen also stops when you leave the server\n- Stop watching and the X on the big stream are easier to see\n"
   }
 }

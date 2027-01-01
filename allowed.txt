@@ -1,0 +1,9 @@
+# Who can use Boinkzz Client. One Minecraft name per line.
+# Add a name and press Commit changes, and that person can use it within a minute or so.
+# Remove a line, and it turns off for that person within a few minutes.
+# The long number after a name is optional. It keeps working for that account if they change their name.
+
+Boinkzz 8292dbe52a90413e8c5792808c71ba9d
+D4mee 14dbd8a8a83045f981ef15f7e400cf93
+OutSoki f36f5a7c6aa44479a075ae4c95e6aba9
+smpfinder 51ffda4adc17467d82f128ceb1dc1a4f

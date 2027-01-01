@@ -131,6 +131,11 @@ public final class CefRuntime implements CefService {
 	private static final String TWITCH_JS = "try{const s=(k,v)=>localStorage.getItem(k)===null&&localStorage.setItem(k,v);"
 			+ "s('video-quality',JSON.stringify({default:'720p60'}));s('lowLatencyModeEnabled','false')}catch(e){}";
 
+	/** Boinkzz Client: says "ad:1" when the site's player shows that an ad is playing and "ad:0" when it's over. The ad itself isn't touched. */
+	private static final String AD_JS = "(()=>{if(window.__boinkzzAds)return;window.__boinkzzAds=1;let was=false;setInterval(()=>{"
+			+ "const now=!!document.querySelector('[data-a-target=\"video-ad-label\"],[data-a-target=\"video-ad-countdown\"],[aria-label=\"Learn more about this ad\"],.html5-video-player.ad-showing');"
+			+ "if(now!==was){was=now;console.log('__DS__ad:'+(now?1:0))}},150)})()";
+
 	private CefRuntime(CefApp app, CefClient client) {
 		this.app = app;
 		this.client = client;
@@ -475,6 +480,9 @@ public final class CefRuntime implements CefService {
 					frame.executeJavaScript(EARLY_JS, url, 0);
 					if (url.startsWith("https://player.twitch.tv/")) {
 						frame.executeJavaScript(TWITCH_JS, url, 0);
+					}
+					if (url.startsWith("https://player.twitch.tv/") || url.startsWith("https://www.youtube.com/embed/") || url.startsWith("https://www.youtube-nocookie.com/embed/")) {
+						frame.executeJavaScript(AD_JS, url, 0);
 					}
 				}
 			}

@@ -14,3 +14,4 @@ Changed for Boinkzz Client on 2026-12-30:
 - (2027-01-01) The browser runs on its own thread instead of once per frame of the game, so a slow game doesn't hold up the video. Pictures are handed to the game's thread, and only the newest one is shown.
 - (2027-01-01) Chromium no longer slows the page down as if it were in the background.
 - (2027-01-01) Twitch's player starts at 720p60 with low latency off, unless someone changes that in the player.
+- (2027-01-01) Tells the game when the site's own player says an ad is playing, so the game can turn its sound down. Ads still play.

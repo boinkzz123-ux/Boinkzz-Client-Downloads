@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.5.0",
-    "file": "boinkzz-client-0.5.0.jar",
-    "sha256": "75ff79f0cefdc112798d863e31df2a1d99b110b6302f0ddc14ee9053933897c2",
-    "new": "- Only people Boinkzz added can use the client now. H says \"Access granted\" if you're on the list and \"Access denied\" if you're not\n- Without access your game runs like normal, with everything from the client off\n"
+    "version": "0.5.1",
+    "file": "boinkzz-client-0.5.1.jar",
+    "sha256": "e81c67b0b741551a316f38907a3817b6efa20cfb29722512b6792f644bd48188",
+    "new": "- Stream ads are much quieter now. The sound goes down while an ad plays and comes back when it's over. You can turn that off in Settings, Sounds\n"
   }
 }

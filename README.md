@@ -2,7 +2,7 @@
 
 A Minecraft Java 26.2 client mod for Fabric. Made By Boinkzz !
 
-**[Download version 0.4.1](https://github.com/boinkzz123-ux/Boinkzz-Client-Downloads/raw/main/downloads/boinkzz-client-0.4.1.jar)**
+**[Download version 0.4.2](https://github.com/boinkzz123-ux/Boinkzz-Client-Downloads/raw/main/downloads/boinkzz-client-0.4.2.jar)**
 
 ![Boinkzz Client](preview.jpg)
 

@@ -18,6 +18,7 @@ You only do this once. After that it updates itself: when a new version is ready
 
 - **Auctions**: run auctions on your server, see past ones, and see who paid you
 - **Streams**: add YouTube and Twitch channels, see who's live, and watch in game with chat (in game on Windows only)
+- **Replays**: record what you play, then watch it with a free camera, slow motion and camera paths
 - **Misc**: themes, capes, custom skies, and minis of any player that walk, sit and fly with you, with their own armor, trims and items
 - **Utilities**: zoom, freelook, fullbright, FPS, ping, clicks per second, coordinates, a saturation bar, a cleaner scoreboard, and a performance mode that skips what you can't see
 - **Settings**: keys, server IP on screen, and an editor where you drag and resize everything on your screen, and right click it for its settings

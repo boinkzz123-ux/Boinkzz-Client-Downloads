@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.3.3",
-    "file": "boinkzz-client-0.3.3.jar",
-    "sha256": "6cf6de032cdd011464e6632b03fe35d7f671cd88f6b960875dc0aa10af765272",
-    "new": "- You can set a key that turns the names over invisible players on and off, in Utilities or Settings\n"
+    "version": "0.3.4",
+    "file": "boinkzz-client-0.3.4.jar",
+    "sha256": "28aa53ebbcc9194a9c73d26722536ff0348db5abf98fbdbda6c88f258c5f2cce",
+    "new": "- FPS, ping, clicks per second and coordinates are their own pieces now, and coordinates can show which way you look\n- Performance mode in Utilities: skips mobs and chests you can't see, so busy places run faster and look the same\n- A saturation bar around your hunger, like AppleSkin. Hold food to see what you'd get from it\n- Fixed the size bar jumping around in the HUD editor, and the mouse pointer going missing in menus\n- Removed the names over invisible players and the \"Boinkzz is offline\" button\n"
   }
 }

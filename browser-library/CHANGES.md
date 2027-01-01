@@ -10,3 +10,4 @@ Changed for Boinkzz Client on 2026-12-30:
 - The ad blocker is off and its lists are never downloaded.
 - It no longer closes other programs' `jcef_helper.exe` processes.
 - It no longer hides that it is an automated browser, and it does not ask for the Widevine module.
+- (2027-01-01) A browser that is closed while it is still being made no longer stays open.

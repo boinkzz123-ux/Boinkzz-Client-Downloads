@@ -367,6 +367,13 @@ public final class CefRuntime implements CefService {
 		// New window/popup: cannot be opened in OSR. A same-site target opens in the same browser, a foreign one (ad) is blocked.
 		client.addLifeSpanHandler(new org.cef.handler.CefLifeSpanHandlerAdapter() {
 			@Override
+			public void onAfterCreated(org.cef.browser.CefBrowser browser) {
+				if (browser instanceof OsrBrowser b) {
+					b.onCreated();
+				}
+			}
+
+			@Override
 			public boolean onBeforePopup(org.cef.browser.CefBrowser browser, org.cef.browser.CefFrame frame, String targetUrl, String targetFrameName) {
 				// No popup opens on its own (on film sites even a same-site redirect can be an ad).
 				// The URL is reported to the listener; it can be opened by command if wanted.

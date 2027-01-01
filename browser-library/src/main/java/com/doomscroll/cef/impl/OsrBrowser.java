@@ -809,6 +809,16 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		closed = true;
 		runtime.forget(this);
 		Minecraft.getInstance().execute(this::releaseTexture);
-		super.close(true);
+		// Before the native browser exists this would do nothing, and it would stay open. See onCreated.
+		if (getNativeRef("CefBrowser") != 0) {
+			super.close(true);
+		}
+	}
+
+	/** The native browser is there. Closes it if nobody wants it anymore. */
+	void onCreated() {
+		if (closed) {
+			super.close(true);
+		}
 	}
 }

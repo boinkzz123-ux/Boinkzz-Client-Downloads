@@ -37,7 +37,7 @@ public final class CefRuntime implements CefService {
 
 	private static final Object LOCK = new Object();
 	private static Init init;
-	private static CefRuntime instance;
+	private static volatile CefRuntime instance;
 
 	private final CefApp app;
 	private final CefClient client;
@@ -85,6 +85,52 @@ public final class CefRuntime implements CefService {
 		}
 	};
 
+	/**
+	 * Boinkzz Client: CEF's message loop has its own thread. It used to run once per frame of the game, so a slow or
+	 * stuck game also froze the video. Everything that touches CEF goes through {@link #run}.
+	 */
+	private static final java.util.concurrent.LinkedBlockingQueue<Runnable> JOBS = new java.util.concurrent.LinkedBlockingQueue<>();
+	private static volatile boolean loopOver;
+
+	private static void startLoop() {
+		Thread t = new Thread(() -> {
+			while (!loopOver) {
+				try {
+					// Without an open page there's nearly nothing to do. Otherwise about 200 rounds a second.
+					Runnable job = JOBS.poll(instance == null ? 1000 : ALL_BROWSERS.isEmpty() ? 50 : 4, java.util.concurrent.TimeUnit.MILLISECONDS);
+					for (; job != null; job = JOBS.poll()) {
+						job.run();
+					}
+					CefRuntime r = instance;
+					if (r != null) {
+						r.pump();
+					}
+				} catch (InterruptedException e) {
+					return;
+				} catch (RuntimeException | LinkageError e) {
+					CefNatives.LOGGER.warn("browser loop", e);
+				}
+			}
+		}, "Boinkzz stream player");
+		t.setDaemon(true);
+		t.setPriority(Thread.NORM_PRIORITY + 1);
+		t.start();
+	}
+
+	/** Runs something on the browser's thread, in order. */
+	static void run(Runnable job) {
+		if (!loopOver) {
+			JOBS.add(job);
+		}
+	}
+
+	/**
+	 * Boinkzz Client: Twitch's own settings for its player, until someone picks something else in there. 720p, because that's how
+	 * big the picture is, and a bigger buffer instead of low latency, so a short hiccup doesn't stop the stream.
+	 */
+	private static final String TWITCH_JS = "try{const s=(k,v)=>localStorage.getItem(k)===null&&localStorage.setItem(k,v);"
+			+ "s('video-quality',JSON.stringify({default:'720p60'}));s('lowLatencyModeEnabled','false')}catch(e){}";
+
 	private CefRuntime(CefApp app, CefClient client) {
 		this.app = app;
 		this.client = client;
@@ -100,11 +146,10 @@ public final class CefRuntime implements CefService {
 		}
 	}
 
-	/** Boinkzz Client: does the per-frame work without starting the browser. */
-	public static void pumpIfRunning() {
-		CefRuntime r = instance;
-		if (r != null) {
-			r.pump();
+	/** Boinkzz Client: puts the newest picture of every page on its texture. Once per frame, on the render thread. */
+	public static void drawNewest() {
+		for (OsrBrowser b : ALL_BROWSERS) {
+			b.drawNewest();
 		}
 	}
 
@@ -148,10 +193,12 @@ public final class CefRuntime implements CefService {
 	public CefBrowserView createBrowser(String url, boolean transparent, boolean ephemeral) {
 		OsrBrowser b = new OsrBrowser(this, client, url, transparent, ephemeral ? ephemeralContext() : null);
 		b.setCloseAllowed();
-		b.createImmediately();
-		// CEF does not rasterize content in an OSR browser it considers "hidden" (background only).
-		// Mark every browser explicitly visible so that text/video gets drawn.
-		b.setWindowVisibility(true);
+		run(() -> {
+			b.createImmediately();
+			// CEF does not rasterize content in an OSR browser it considers "hidden" (background only).
+			// Mark every browser explicitly visible so that text/video gets drawn.
+			b.setWindowVisibility(true);
+		});
 		b.resize(1280, 720);
 		synchronized (browsers) {
 			browsers.add(b);
@@ -240,6 +287,26 @@ public final class CefRuntime implements CefService {
 
 	/** On game exit: close the browsers, stop CEF, leave no jcef_helper behind. */
 	public static void shutdown() {
+		if (instance == null) {
+			return;
+		}
+		java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+		run(() -> {
+			try {
+				shutdownNow();
+			} finally {
+				loopOver = true;
+				done.countDown();
+			}
+		});
+		try {
+			done.await(5, java.util.concurrent.TimeUnit.SECONDS);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	private static void shutdownNow() {
 		CefRuntime r = instance;
 		if (r == null) {
 			return;
@@ -253,8 +320,14 @@ public final class CefRuntime implements CefService {
 		for (OsrBrowser b : copy) {
 			try {
 				b.close();
+				b.closeNow();
 			} catch (Exception ignored) {
 			}
+		}
+		// A moment for the pages to really close
+		for (int i = 0; i < 20; i++) {
+			r.pump();
+			java.util.concurrent.locks.LockSupport.parkNanos(5_000_000L);
 		}
 		try {
 			r.client.dispose();
@@ -264,7 +337,7 @@ public final class CefRuntime implements CefService {
 		}
 	}
 
-	/** Runs on the render thread. */
+	/** Runs on the browser's thread. */
 	private static CefRuntime startCef() {
 		System.setProperty("jcef.path", CefNatives.platformDir().toAbsolutePath().toString());
 
@@ -284,6 +357,10 @@ public final class CefRuntime implements CefService {
 			@Override
 			public void onBeforeCommandLineProcessing(String processType, org.cef.callback.CefCommandLine cmd) {
 				cmd.appendSwitchWithValue("autoplay-policy", "no-user-gesture-required");
+				// The page has no window of its own, so Chromium could take it for one nobody looks at and slow it down.
+				cmd.appendSwitch("disable-renderer-backgrounding");
+				cmd.appendSwitch("disable-background-timer-throttling");
+				cmd.appendSwitch("disable-backgrounding-occluded-windows");
 			}
 
 			@Override
@@ -396,6 +473,9 @@ public final class CefRuntime implements CefService {
 				String url = frame == null ? null : frame.getURL();
 				if (url != null && url.startsWith("http")) {
 					frame.executeJavaScript(EARLY_JS, url, 0);
+					if (url.startsWith("https://player.twitch.tv/")) {
+						frame.executeJavaScript(TWITCH_JS, url, 0);
+					}
 				}
 			}
 
@@ -454,6 +534,7 @@ public final class CefRuntime implements CefService {
 				CefNatives.LOGGER.warn("audio stream error: {}", text);
 			}
 		});
+		ephemeralContext();
 		return new CefRuntime(app, client);
 	}
 
@@ -473,7 +554,8 @@ public final class CefRuntime implements CefService {
 					});
 					stage = Stage.INITIALIZING;
 					pct = -1f;
-					Minecraft.getInstance().execute(() -> {
+					startLoop();
+					CefRuntime.run(() -> {
 						try {
 							CefRuntime r = startCef();
 							instance = r;

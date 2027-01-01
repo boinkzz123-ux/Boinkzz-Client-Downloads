@@ -302,8 +302,10 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 
 	@Override
 	public void resize(int width, int height) {
-		browser_rect_.setBounds(0, 0, Math.max(1, width), Math.max(1, height));
-		wasResized(Math.max(1, width), Math.max(1, height));
+		CefRuntime.run(() -> {
+			browser_rect_.setBounds(0, 0, Math.max(1, width), Math.max(1, height));
+			wasResized(Math.max(1, width), Math.max(1, height));
+		});
 	}
 
 	/**
@@ -333,10 +335,18 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 
 	@Override
 	public void setFocus(boolean focused) {
-		super.setFocus(focused);
+		CefRuntime.run(() -> super.setFocus(focused));
 	}
 
 	// ---- mouse ----
+
+	private void mouse(CefMouseEvent event) {
+		CefRuntime.run(() -> sendMouseEvent(event));
+	}
+
+	private void key(CefKeyEvent event) {
+		CefRuntime.run(() -> sendKeyEvent(event));
+	}
 
 	private static int toCefButton(int glfwButton) {
 		// MCEF 2.x: middle and right button are swapped in Minecraft
@@ -370,7 +380,7 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		int b = toCefButton(event.button());
 		buttonMask |= maskFor(b);
 		// Let Shift+click / Ctrl+click reach the page: keyboard modifiers travel in the same field as the mouse mask
-		sendMouseEvent(new CefMouseEvent(GLFW.GLFW_PRESS, (int) event.x(), (int) event.y(), doubled ? 2 : 1, b,
+		mouse(new CefMouseEvent(GLFW.GLFW_PRESS, (int) event.x(), (int) event.y(), doubled ? 2 : 1, b,
 				buttonMask | keyMods(event.modifiers())));
 	}
 
@@ -378,19 +388,19 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 	public void onMouseReleased(MouseButtonEvent event) {
 		int b = toCefButton(event.button());
 		buttonMask &= ~maskFor(b);
-		sendMouseEvent(new CefMouseEvent(GLFW.GLFW_RELEASE, (int) event.x(), (int) event.y(), 1, b,
+		mouse(new CefMouseEvent(GLFW.GLFW_RELEASE, (int) event.x(), (int) event.y(), 1, b,
 				buttonMask | keyMods(event.modifiers())));
 	}
 
 	@Override
 	public void onMouseMoved(int x, int y) {
-		sendMouseEvent(new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, x, y, 0, 0, buttonMask));
+		mouse(new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, x, y, 0, 0, buttonMask));
 	}
 
 	@Override
 	public void onMouseScrolled(int x, int y, double amount) {
 		double a = amount < 0 ? Math.floor(amount) : Math.ceil(amount);
-		sendMouseWheelEvent(new CefMouseWheelEvent(CefMouseWheelEvent.WHEEL_UNIT_SCROLL, x, y, a * 3, 0));
+		CefRuntime.run(() -> sendMouseWheelEvent(new CefMouseWheelEvent(CefMouseWheelEvent.WHEEL_UNIT_SCROLL, x, y, a * 3, 0)));
 	}
 
 	// ---- keyboard ----
@@ -400,7 +410,7 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		int mods = keyMods(event.modifiers());
 		CefKeyEvent e = new CefKeyEvent(CefKeyEvent.KEY_PRESS, event.key(), (char) event.key(), mods);
 		e.scancode = event.scancode(); // input() is the GLFW key code; the native side derives the Windows key from the scancode
-		sendKeyEvent(e);
+		key(e);
 		sendEnterChar(event.key(), mods);
 	}
 
@@ -410,7 +420,7 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 	 */
 	private void sendEnterChar(int glfwKey, int modifiers) {
 		if (glfwKey == GLFW.GLFW_KEY_ENTER || glfwKey == GLFW.GLFW_KEY_KP_ENTER) {
-			sendKeyEvent(new CefKeyEvent(CefKeyEvent.KEY_TYPE, '\r', '\r', modifiers));
+			key(new CefKeyEvent(CefKeyEvent.KEY_TYPE, '\r', '\r', modifiers));
 		}
 	}
 
@@ -418,7 +428,7 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 	public void onKeyReleased(KeyEvent event) {
 		CefKeyEvent e = new CefKeyEvent(CefKeyEvent.KEY_RELEASE, event.key(), (char) event.key(), keyMods(event.modifiers()));
 		e.scancode = event.scancode(); // input() is the GLFW key code; the native side derives the Windows key from the scancode
-		sendKeyEvent(e);
+		key(e);
 	}
 
 	@Override
@@ -426,11 +436,11 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		int scan = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(glfwKey);
 		CefKeyEvent down = new CefKeyEvent(CefKeyEvent.KEY_PRESS, glfwKey, (char) glfwKey, 0);
 		down.scancode = scan;
-		sendKeyEvent(down);
+		key(down);
 		sendEnterChar(glfwKey, 0);
 		CefKeyEvent up = new CefKeyEvent(CefKeyEvent.KEY_RELEASE, glfwKey, (char) glfwKey, 0);
 		up.scancode = scan;
-		sendKeyEvent(up);
+		key(up);
 	}
 
 	@Override
@@ -440,12 +450,12 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 			// Characters above U+FFFF such as emoji: (char) used to truncate them; Chromium reassembles the UTF-16 pair from two CHAR events
 			char hi = Character.highSurrogate(cp);
 			char lo = Character.lowSurrogate(cp);
-			sendKeyEvent(new CefKeyEvent(CefKeyEvent.KEY_TYPE, hi, hi, 0));
-			sendKeyEvent(new CefKeyEvent(CefKeyEvent.KEY_TYPE, lo, lo, 0));
+			key(new CefKeyEvent(CefKeyEvent.KEY_TYPE, hi, hi, 0));
+			key(new CefKeyEvent(CefKeyEvent.KEY_TYPE, lo, lo, 0));
 			return;
 		}
 		char c = (char) cp;
-		sendKeyEvent(new CefKeyEvent(CefKeyEvent.KEY_TYPE, c, c, 0));
+		key(new CefKeyEvent(CefKeyEvent.KEY_TYPE, c, c, 0));
 	}
 
 	// ---- texture ----
@@ -470,6 +480,8 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 	// ---- frame rate + performance counters ----
 	private volatile int frameRate = clampFps(com.doomscroll.cef.api.CefLaunchOptions.frameRate);
 	private long perfPaints = 0L;
+	private long perfLast = 0L;
+	private long perfGap = 0L;
 	private long perfBytes = 0L;
 	private long perfUploadNanos = 0L;
 	private long perfStart = System.nanoTime();
@@ -486,7 +498,6 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 	}
 
 	private static volatile boolean frameRateBroken = false;
-	private volatile boolean directBroken = false;
 
 	@Override
 	public void setFrameRate(int fps) {
@@ -495,52 +506,104 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 			return;
 		}
 		frameRate = f;
-		try {
-			setWindowlessFrameRate(f);
-		} catch (Throwable e) {
-			frameRateBroken = true; // JNI missing/broken: do not try again
-			CefNatives.LOGGER.warn("could not set frame rate (dynamic frame rate disabled)", e);
-		}
+		CefRuntime.run(() -> {
+			try {
+				setWindowlessFrameRate(f);
+			} catch (Throwable e) {
+				frameRateBroken = true; // JNI missing/broken: do not try again
+				CefNatives.LOGGER.warn("could not set frame rate (dynamic frame rate disabled)", e);
+			}
+		});
 	}
 
 	@Override
 	public String perfInfo() {
 		long now = System.nanoTime();
 		double sec = Math.max(1e-3, (now - perfStart) / 1e9);
-		String out = String.format(java.util.Locale.ROOT, "%d fps setting · %.0f paints/s · %.1f MB/s · upload %.1f ms/s · %s",
-				frameRate, perfPaints / sec, perfBytes / 1048576.0 / sec, perfUploadNanos / 1e6 / sec, audioInfo());
+		String out = String.format(java.util.Locale.ROOT, "%d fps setting · %.0f paints/s, longest gap %d ms · %.1f MB/s · upload %.1f ms/s · %s",
+				frameRate, perfPaints / sec, perfGap / 1_000_000, perfBytes / 1048576.0 / sec, perfUploadNanos / 1e6 / sec, audioInfo());
 		perfPaints = 0L;
+		perfGap = 0L;
 		perfBytes = 0L;
 		perfUploadNanos = 0L;
 		perfStart = now;
 		return out;
 	}
 
+	/** The newest picture from the browser's thread that isn't on the texture yet, and a buffer to use again. */
+	private final Object newest = new Object();
+	private ByteBuffer ready;
+	private ByteBuffer spare;
+	private int readyWidth;
+	private int readyHeight;
+
 	/**
-	 * CEF paint callback. Because the message loop is pumped on the render thread, this is the render thread
-	 * too and the GL context is ready: without taking a copy, only the dirty rectangles are uploaded to the texture
-	 * straight from CEF's buffer (old path: copy the full frame + upload the full frame on every paint).
-	 * If it arrives from another thread, the old full-frame path is used (to be safe).
+	 * CEF paint callback, on the browser's thread. CEF only lends its buffer for this call, so the picture is copied.
+	 * When the game is slower than the video, older pictures are dropped instead of piling up.
 	 */
 	@Override
 	public void onPaint(CefBrowser browser, boolean popup, Rectangle[] dirtyRects, ByteBuffer buffer, int width, int height) {
-		if (closed || popup || dirtyRects.length == 0 || width <= 0 || height <= 0) {
+		int need = width * height * 4;
+		if (closed || popup || dirtyRects.length == 0 || width <= 0 || height <= 0 || buffer.capacity() < need) {
 			return;
 		}
 		perfPaints++;
-		sampleLight(buffer, width, height);
-		if (!directBroken && Minecraft.getInstance().isSameThread()) {
-			try {
-				uploadDirect(dirtyRects, buffer, width, height);
-				return;
-			} catch (Throwable e) {
-				directBroken = true; // fall back to the safe path: full-frame copy
-				CefNatives.LOGGER.warn("direct texture upload failed, fell back to the full-frame copy path", e);
-			}
+		long paintedAt = System.nanoTime();
+		if (perfLast != 0L) {
+			perfGap = Math.max(perfGap, paintedAt - perfLast);
 		}
-		ByteBuffer copy = MemoryUtil.memAlloc(buffer.capacity());
-		MemoryUtil.memCopy(buffer, copy);
-		Minecraft.getInstance().submit(() -> upload(copy, width, height));
+		perfLast = paintedAt;
+		ByteBuffer to;
+		synchronized (newest) {
+			to = spare;
+			spare = null;
+		}
+		if (to == null || to.capacity() != need) {
+			MemoryUtil.memFree(to);
+			to = MemoryUtil.memAlloc(need);
+		}
+		MemoryUtil.memCopy(MemoryUtil.memAddress(buffer, 0), MemoryUtil.memAddress(to, 0), need);
+		synchronized (newest) {
+			if (closed) {
+				MemoryUtil.memFree(to);
+				return;
+			}
+			giveBack(ready);
+			ready = to;
+			readyWidth = width;
+			readyHeight = height;
+		}
+	}
+
+	/** Keeps one buffer for the next picture. Call with the lock held. */
+	private void giveBack(@Nullable ByteBuffer buffer) {
+		if (spare == null && !closed) {
+			spare = buffer;
+		} else {
+			MemoryUtil.memFree(buffer);
+		}
+	}
+
+	/** On the render thread, every frame: puts the newest picture on the texture. */
+	void drawNewest() {
+		ByteBuffer picture;
+		int width;
+		int height;
+		synchronized (newest) {
+			picture = ready;
+			ready = null;
+			width = readyWidth;
+			height = readyHeight;
+		}
+		if (picture == null) {
+			return;
+		}
+		if (!closed) {
+			upload(picture, width, height);
+		}
+		synchronized (newest) {
+			giveBack(picture);
+		}
 	}
 
 	/** Recreates the texture if it is missing or its size changed; true if it was created (a full frame must then be uploaded). */
@@ -557,50 +620,6 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		);
 		textureView = RenderSystem.getDevice().createTextureView(texture);
 		return true;
-	}
-
-	private void uploadDirect(Rectangle[] rects, ByteBuffer buffer, int width, int height) {
-		long t0 = System.nanoTime();
-		boolean full = ensureTexture(width, height);
-		if (texture == null) {
-			return;
-		}
-		long need = (long) width * height * 4L;
-		if (buffer.capacity() < need) {
-			return; // unexpected buffer size
-		}
-		int[] saved = bindForUpload(((GlTexture) texture).glId());
-		try {
-		GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, 4);
-		GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, width);
-		if (full) {
-			GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
-			GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
-			GlStateManager._texSubImage2D(GlConst.GL_TEXTURE_2D, 0, 0, 0, width, height, GL12.GL_BGRA, GlConst.GL_UNSIGNED_BYTE, buffer);
-			perfBytes += need;
-		} else {
-			for (Rectangle r : rects) {
-				int x = Math.max(0, Math.min(width, r.x));
-				int y = Math.max(0, Math.min(height, r.y));
-				int w = Math.min(r.width, width - x);
-				int h = Math.min(r.height, height - y);
-				if (w <= 0 || h <= 0) {
-					continue;
-				}
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, x);
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, y);
-				GlStateManager._texSubImage2D(GlConst.GL_TEXTURE_2D, 0, x, y, w, h, GL12.GL_BGRA, GlConst.GL_UNSIGNED_BYTE, buffer);
-				perfBytes += (long) w * h * 4L;
-			}
-		}
-		} finally {
-			// Must not affect other uploads; restore the previous texture binding and unit
-			GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
-			GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
-			GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, 0);
-			restoreAfterUpload(saved);
-		}
-		perfUploadNanos += System.nanoTime() - t0;
 	}
 
 	/**
@@ -623,30 +642,22 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		org.lwjgl.opengl.GL13.glActiveTexture(saved[0]);
 	}
 
-	/** Fallback path (paint arriving from outside the render thread): full frame, from a copy. */
 	private void upload(ByteBuffer buf, int width, int height) {
+		long t0 = System.nanoTime();
+		ensureTexture(width, height);
+		int[] saved = bindForUpload(((GlTexture) texture).glId());
 		try {
-			if (closed) {
-				return;
-			}
-			long t0 = System.nanoTime();
-			ensureTexture(width, height);
-			int[] saved = bindForUpload(((GlTexture) texture).glId());
-			try {
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, width);
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, 4);
-				GlStateManager._texSubImage2D(GlConst.GL_TEXTURE_2D, 0, 0, 0, width, height, GL12.GL_BGRA, GlConst.GL_UNSIGNED_BYTE, buf);
-			} finally {
-				GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, 0);
-				restoreAfterUpload(saved);
-			}
-			perfBytes += (long) width * height * 4L;
-			perfUploadNanos += System.nanoTime() - t0;
+			GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, width);
+			GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
+			GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
+			GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, 4);
+			GlStateManager._texSubImage2D(GlConst.GL_TEXTURE_2D, 0, 0, 0, width, height, GL12.GL_BGRA, GlConst.GL_UNSIGNED_BYTE, buf);
 		} finally {
-			MemoryUtil.memFree(buf);
+			GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, 0);
+			restoreAfterUpload(saved);
 		}
+		perfBytes += (long) width * height * 4L;
+		perfUploadNanos += System.nanoTime() - t0;
 	}
 
 	private void releaseTexture() {
@@ -808,8 +819,17 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 		}
 		closed = true;
 		runtime.forget(this);
+		synchronized (newest) {
+			MemoryUtil.memFree(ready);
+			MemoryUtil.memFree(spare);
+			ready = spare = null;
+		}
 		Minecraft.getInstance().execute(this::releaseTexture);
-		// Before the native browser exists this would do nothing, and it would stay open. See onCreated.
+		CefRuntime.run(this::closeNow);
+	}
+
+	/** On the browser's thread. Before the native browser exists this would do nothing, and it would stay open. See onCreated. */
+	void closeNow() {
 		if (getNativeRef("CefBrowser") != 0) {
 			super.close(true);
 		}
@@ -818,7 +838,7 @@ final class OsrBrowser extends CefBrowserOsr implements CefBrowserView {
 	/** The native browser is there. Closes it if nobody wants it anymore. */
 	void onCreated() {
 		if (closed) {
-			super.close(true);
+			closeNow();
 		}
 	}
 }

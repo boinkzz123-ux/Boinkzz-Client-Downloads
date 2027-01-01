@@ -11,3 +11,6 @@ Changed for Boinkzz Client on 2026-12-30:
 - It no longer closes other programs' `jcef_helper.exe` processes.
 - It no longer hides that it is an automated browser, and it does not ask for the Widevine module.
 - (2027-01-01) A browser that is closed while it is still being made no longer stays open.
+- (2027-01-01) The browser runs on its own thread instead of once per frame of the game, so a slow game doesn't hold up the video. Pictures are handed to the game's thread, and only the newest one is shown.
+- (2027-01-01) Chromium no longer slows the page down as if it were in the background.
+- (2027-01-01) Twitch's player starts at 720p60 with low latency off, unless someone changes that in the player.

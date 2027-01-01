@@ -8,12 +8,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Pumps the CEF message loop every frame (doMessageLoopWork is a no-op in the fork; MCEF 2.x does the same). */
+/** Shows the newest picture of the stream. The browser itself runs on its own thread, see CefRuntime. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 	@Inject(method = "render", at = @At("HEAD"))
-	private void mcefcodec$pump(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-		// Boinkzz Client: only when a stream has started the browser
-		CefRuntime.pumpIfRunning();
+	private void mcefcodec$draw(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+		CefRuntime.drawNewest();
 	}
 }

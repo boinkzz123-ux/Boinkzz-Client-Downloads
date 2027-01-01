@@ -2,6 +2,8 @@
 
 A Minecraft Java 26.2 client mod for Fabric. Made By Boinkzz !
 
+Only people Boinkzz added can use it. Without access, your game runs like normal and the client stays off.
+
 **[Download version 0.5.0](https://github.com/boinkzz123-ux/Boinkzz-Client-Downloads/raw/main/downloads/boinkzz-client-0.5.0.jar)**
 
 ![Boinkzz Client](preview.jpg)

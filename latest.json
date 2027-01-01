@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.3.4",
-    "file": "boinkzz-client-0.3.4.jar",
-    "sha256": "28aa53ebbcc9194a9c73d26722536ff0348db5abf98fbdbda6c88f258c5f2cce",
-    "new": "- FPS, ping, clicks per second and coordinates are their own pieces now, and coordinates can show which way you look\n- Performance mode in Utilities: skips mobs and chests you can't see, so busy places run faster and look the same\n- A saturation bar around your hunger, like AppleSkin. Hold food to see what you'd get from it\n- Fixed the size bar jumping around in the HUD editor, and the mouse pointer going missing in menus\n- Removed the names over invisible players and the \"Boinkzz is offline\" button\n"
+    "version": "0.4.0",
+    "file": "boinkzz-client-0.4.0.jar",
+    "sha256": "7a3b0e1b5aa24c323cd257be8161f75f15377c2402daeeaaca64ab8c7d1e2289",
+    "new": "- Replays! Turn on \"Record everything I play\" under Streams, Replays, and everything from when you join until you leave gets recorded\n- Watch a replay with a free camera, through your own eyes or from behind. Pause it, slow it down to 0.1x, speed it up to 8x, and jump to any moment\n- Camera paths: put down points and the camera flies through them smoothly, with everything else hidden\n- Set a key to mark good moments while you play. The marks show on the timeline\n"
   }
 }

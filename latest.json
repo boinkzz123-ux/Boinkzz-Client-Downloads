@@ -1,8 +1,8 @@
 {
   "26.2": {
-    "version": "0.6.1",
-    "file": "boinkzz-client-0.6.1.jar",
-    "sha256": "6828e9824e35b3d17c1a904642e212b37ecc48dd93835a0c3e51bbe27e575fe5",
-    "new": "- Safer: the game itself now checks if your account is real, so the mod never touches your Minecraft login\n- Took the Twitch link out of Settings. Chat still opens in your browser\n"
+    "version": "0.7.0",
+    "file": "boinkzz-client-0.7.0.jar",
+    "sha256": "89153b62c7b2b27441e4dff5c48ee92dcbea974e30b83181808ed3bcd007b9fc",
+    "new": "- All new custom skies in Misc, Sky. They aren't pictures anymore, they're drawn live: clouds that move and get lit by the sun, twinkling stars, shooting stars, northern lights and lightning\n- New Real sky that follows the time in your world: sunrise, day, sunset, and night with the right moon, and it gets gray when it rains\n- 12 skies to pick from, with Summer day, Thunderstorm, Blood moon and Eclipse as new ones\n- New Wind setting for how fast the clouds move\n"
   }
 }
